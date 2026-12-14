@@ -35,7 +35,7 @@ jobs:
           npm ci
           npx cap sync android
 
-      - name: Restore upload keystore from secrets (skipped if not set: build is then unsigned)
+      - name: Restore upload keystore from secrets (skipped when not set, build is then unsigned)
         env:
           KEYSTORE_BASE64: ${{ secrets.BEAD16_KEYSTORE_BASE64 }}
         run: |
