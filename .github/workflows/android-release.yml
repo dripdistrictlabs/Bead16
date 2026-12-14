@@ -29,6 +29,11 @@ jobs:
           java-version: 21
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform 37
+        run: yes | sdkmanager --licenses > /dev/null; sdkmanager "platforms;android-37"
 
       - name: Install web dependencies and copy the game into the Android project
         run: |
