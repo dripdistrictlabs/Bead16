@@ -1,0 +1,62 @@
+name: Build Android release (AAB + APK)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Version code (whole number, must go up with every Play upload)"
+        required: true
+        default: "1"
+      version_name:
+        description: "Version name shown to players"
+        required: true
+        default: "1.0.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies and copy the game into the Android project
+        run: |
+          npm ci
+          npx cap sync android
+
+      - name: Restore upload keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BEAD16_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          echo "BEAD16_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release bundle and APK
+        working-directory: android
+        env:
+          BEAD16_KEYSTORE_PASSWORD: ${{ secrets.BEAD16_KEYSTORE_PASSWORD }}
+          BEAD16_KEY_ALIAS: ${{ secrets.BEAD16_KEY_ALIAS }}
+          BEAD16_KEY_PASSWORD: ${{ secrets.BEAD16_KEY_PASSWORD }}
+          VERSION_CODE: ${{ inputs.version_code }}
+          VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bead16-${{ inputs.version_name }}-${{ inputs.version_code }}
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/release/*.apk

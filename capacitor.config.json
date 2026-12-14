@@ -1,0 +1,10 @@
+{
+  "appId": "com.dripdistrict.bead16",
+  "appName": "Bead 16",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#5c1421",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
