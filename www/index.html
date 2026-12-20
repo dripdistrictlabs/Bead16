@@ -291,6 +291,7 @@ h1,h2,h3{margin:0;line-height:1.05}
   <div class="tog" data-k="vib"><div>Vibration</div><span class="sw2"></span></div>
   <div class="tog" data-k="wood"><div>Wooden board<small>Carved-wood look instead of clean lines.</small></div><span class="sw2"></span></div>
   <div class="tog" data-k="help"><div>Move helpers<small>Warn when your beads are in danger.</small></div><span class="sw2"></span></div>
+  <div class="tog" data-k="ga"><div>Share usage stats<small>Anonymous game stats (like games finished) help us improve Bead 16.</small></div><span class="sw2"></span></div>
   <div class="tog" data-k="talk"><div>Opponent reactions<small>Computer opponents react with emoji during the game.</small></div><span class="sw2"></span></div>
   <div class="lbl">House rules</div>
   <div class="tog" data-k="multi"><div>Chain captures<small>Keep jumping with the same bead in one turn. You may stop whenever you like.</small></div><span class="sw2"></span></div>
@@ -503,7 +504,7 @@ function faceSVG(k){
 
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem('b16.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('b16.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('b16.'+k)}catch(e){}}};
-const S=Object.assign({wood:false,sound:true,vib:true,help:true,talk:true,must:false,multi:true,tut:false,lvl:'easy'},store.get('set',{}));
+const S=Object.assign({wood:false,sound:true,vib:true,help:true,talk:true,ga:true,must:false,multi:true,tut:false,lvl:'easy'},store.get('set',{}));
 if('side' in S||'sideV' in S||'f2f' in S){delete S.side;delete S.sideV;delete S.f2f;store.set('set',S)}
 const saveS=()=>store.set('set',S);
 let ST=Object.assign({},store.get('stats',{}));
@@ -1122,18 +1123,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeS();});
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>ac(),{once:true,passive:true}));
 // ---------- analytics (Google Analytics 4) ----------
 // Set GA_ID to your GA4 measurement ID (G-XXXXXXXXXX) to turn tracking on. Empty = off.
-const GA_ID='';
+const GA_ID='G-YP1BS82T9V';
 const track=(()=>{
-  let ready=false,loading=false;const Q=store.get('gaq',[]);
-  const load=()=>{if(!GA_ID||ready||loading||!navigator.onLine)return;loading=true;
+  let ready=false,loading=false,failT=0;const Q=store.get('gaq',[]);
+  const load=()=>{if(!GA_ID||!S.ga||ready||loading||!navigator.onLine||Date.now()-failT<60000)return;loading=true;
     window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
-    gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true});
+    gtag('js',new Date());gtag('config',GA_ID,{cookie_domain:'none',cookie_flags:'SameSite=None;Secure'});
     const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;
-    sc.onload=()=>{ready=true;loading=false;flush()};sc.onerror=()=>{loading=false};document.head.appendChild(sc)};
+    sc.onload=()=>{ready=true;loading=false;flush()};sc.onerror=()=>{loading=false;failT=Date.now();sc.remove()};document.head.appendChild(sc)};
   const flush=()=>{if(!ready)return;while(Q.length){const [n,p]=Q.shift();gtag('event',n,p)}store.set('gaq',Q)};
   window.addEventListener('online',()=>{load();flush()});
   load();
-  return (n,p)=>{if(!GA_ID)return;Q.push([n,p||{}]);if(Q.length>100)Q.splice(0,Q.length-100);store.set('gaq',Q);flush()};
+  return (n,p)=>{if(!GA_ID||!S.ga)return;load();Q.push([n,p||{}]);if(Q.length>100)Q.splice(0,Q.length-100);store.set('gaq',Q);flush()};
 })();
 setBoard();homeUI();
 // Android hardware back button (native app build)
