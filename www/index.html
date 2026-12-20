@@ -24,12 +24,13 @@ h1,h2,h3{margin:0;line-height:1.05}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
 .scr.on{display:flex}
 .wrap{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
-#home .wrap{justify-content:space-between;gap:14px}
+#home .wrap{justify-content:flex-start;gap:14px}
+#home .foot{margin-top:auto}
 .brand{text-align:center;padding-top:4px}
 .brand h1{font-size:clamp(46px,14vw,64px);font-weight:800;letter-spacing:-.5px;color:var(--jute);text-shadow:0 3px 0 #3f0c16,0 10px 24px rgba(0,0,0,.35)}
 .brand h1 b{color:var(--gold)}
 .brand p{margin:4px 0 0;color:var(--mute);font-size:16px}
-.hero{flex:1;display:flex;align-items:center;justify-content:center;min-height:120px}
+.hero{flex:0 1 auto;height:min(30vh,250px);display:flex;align-items:center;justify-content:center;min-height:110px}
 .hero svg{height:100%;width:auto;max-width:80%;filter:drop-shadow(0 14px 24px rgba(0,0,0,.45))}
 .menu{display:grid;gap:10px}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:18px;padding:10px 18px;font-weight:700;font-size:18px;background:rgba(255,255,255,.1);transition:transform .12s,background .2s}
